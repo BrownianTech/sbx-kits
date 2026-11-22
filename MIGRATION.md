@@ -17,7 +17,7 @@ The kits here need:
 | Kit | Minimum sbx | Why |
 | --- | --- | --- |
 | `agent-git` | v0.45 | `lifecycle@1`, `agent-context@1` |
-| `gitlab-api` | v0.45 | `network-policy@1`, `lifecycle@1`, `agent-context@1` |
+| `gitlab-api` | v0.45 (v0.49.1 to override `version`) | `network-policy@1`, `lifecycle@1`, `agent-context@1`; build-time `--kit-arg` on local kits |
 | `clone-repo` | v0.48 | `ssh-agent@1` |
 
 `gitlab-api` has been tested on v0.54.0. From v0.51, the built-in agents (`claude`,
