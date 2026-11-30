@@ -7,6 +7,29 @@ point `--kit` and `sbxenv.yaml` `source:` at the same directories as before.
 This guide covers what behaves differently for users and which kits were
 removed.
 
+## Which sbx you need
+
+v3 support in sbx arrived in stages: the format from v0.45, and some
+capabilities later
+([Docker's capability table](https://docs.docker.com/ai/sandboxes/customize/author/capabilities/)).
+The kits here need:
+
+| Kit | Minimum sbx | Why |
+| --- | --- | --- |
+| `agent-git` | v0.45 | `lifecycle@1`, `agent-context@1` |
+| `gitlab-api` | v0.45 | `network-policy@1`, `lifecycle@1`, `agent-context@1` |
+| `clone-repo` | v0.48 | `ssh-agent@1` |
+
+`gitlab-api` has been tested on v0.54.0. From v0.51, the built-in agents (`claude`,
+`codex`, `shell`, …) are v3 kits and refuse v1 and v2 mixins, so the v2 kits
+on `main` no longer work with them.
+
+## Mixins are chosen at create time
+
+`sbx kit add` can't add a mixin to an existing v3 sandbox. Pass every kit with
+`--kit` (or list it in `sbxenv.yaml`) when you create the sandbox, and
+recreate the sandbox to change them.
+
 ## SSH agent forwarding is no longer automatic
 
 v2 sbx forwarded your host's SSH agent into every sandbox. In v3 a sandbox

@@ -54,11 +54,8 @@ Other GitLab users report the same custom-secret workaround there.
 
 ## Usage
 
-```console
-sbx kit add <sandbox-name> /path/to/sbx-kits/gitlab-api/
-```
-
-Or pass it at creation time:
+Pass it when you create the sandbox. v3 mixins can't be added to an existing
+sandbox with `sbx kit add`.
 
 ```console
 sbx run --kit /path/to/sbx-kits/gitlab-api/ claude
@@ -99,11 +96,10 @@ the install and sandbox creation fails.
 ## If the install command fails
 
 All traffic stays on `gitlab.com` (the Package Registry API is also there).
-If something is blocked, check the log and re-apply:
+If something is blocked, check the log, then recreate the sandbox:
 
 ```console
 sbx policy log <sandbox-name>
-sbx kit add <sandbox-name> /path/to/sbx-kits/gitlab-api/
 ```
 
 ## Checking auth
@@ -130,8 +126,7 @@ through untouched (`forward-bypass`, so nothing was swapped in).
 
 ## Iterating on the kit
 
-v3 kits need `sbx` v0.45 or later
-([Docker's docs](https://docs.docker.com/ai/sandboxes/customize/)). `sbx kit validate`
+This kit needs `sbx` v0.45 or later (see [MIGRATION.md](../MIGRATION.md#which-sbx-you-need)). `sbx kit validate`
 doesn't accept v3 source kits; building the descriptor is what validates it.
 
 ```console
