@@ -3,8 +3,8 @@ schemaVersion: "3"
 kind: mixin
 displayName: Agent git
 description: >
-  Setup the agent to operate only via token auth
-  with it's own git user config
+  Sets the agent's own git identity and rewrites GitHub and GitLab SSH
+  remotes to HTTPS, so git authenticates through the sandbox proxy's tokens.
 
 # The kit's own version, not anything it installs. It versions the
 # `agent-git` provide below, which publishing requires.

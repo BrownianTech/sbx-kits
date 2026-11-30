@@ -27,11 +27,9 @@ rather than parsing it out of `repo`.
 It must be a lowercase DNS name (no IP address), because it's also the server
 the kit's SSH agent grant is limited to.
 
-`host` is required. In the v2 kit it could be left unset when a paired kit
-(`agent-git`, `gitlab-api`) already opened egress to that host,
-but v3 rejects an empty host in a network-policy entry. Setting it to a host a
-paired kit already allows is harmless: allow lists from every kit in the
-composition are unioned and deduplicated.
+`host` is required, because v3 rejects an empty host in a network-policy
+entry. Setting it to a host another kit already allows is harmless: allow
+lists from every kit in the composition are unioned and deduplicated.
 
 ## Usage
 
@@ -69,7 +67,9 @@ Run it with `sbx env run`.
 This kit only clones and opens network egress to `host`; it does not wire up
 credentials. Pair it with:
 
-- [`agent-git`](../agent-git/) for GitHub/GitLab HTTPS token auth. This kit
+- [`agent-git`](../agent-git/) to clone over HTTPS, where the sandbox proxy
+  supplies your GitHub or GitLab token (for GitLab, through
+  [`gitlab-api`](../gitlab-api/)'s custom secret). This kit
   declares `integrates: ["agent-git"]`, so when both are loaded agent-git's
   startup hooks run first: its SSH-to-HTTPS rewrite applies to the clone,
   and a `git@github.com:` or `git@gitlab.com:` `repo` is cloned over HTTPS.

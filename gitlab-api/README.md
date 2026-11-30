@@ -126,8 +126,9 @@ through untouched (`forward-bypass`, so nothing was swapped in).
 
 ## Iterating on the kit
 
-This kit needs `sbx` v0.45 or later (see [MIGRATION.md](../MIGRATION.md#which-sbx-you-need)). `sbx kit validate`
-doesn't accept v3 source kits; building the descriptor is what validates it.
+This kit needs `sbx` v0.45 or later (see [MIGRATION.md](../MIGRATION.md#which-sbx-you-need)). Building the
+descriptor validates it, with only Docker Buildx installed. `sbx kit validate
+--offline ./gitlab-api/` (sbx v0.49.1+) checks a local kit too.
 
 ```console
 (cd gitlab-api && docker buildx build . -f gitlab-api.yaml --output type=cacheonly)

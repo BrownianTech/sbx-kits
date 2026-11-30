@@ -4,11 +4,10 @@ name: Validate kits
 # decodes and validates the descriptor during the build. A successful build
 # is the validation; `--output type=cacheonly` throws the result away.
 #
-# This replaces the v2 `verify-kit-spec` check from docker/sbx-kits-contrib,
-# which only understands `spec.yaml` (schemaVersion 1/2). `sbx kit validate`
-# is no use either: it doesn't accept v3 source kits.
+# It needs only Docker Buildx, not sbx. (`sbx kit validate --offline`, from
+# sbx v0.49.1, can check a local kit too, but CI would have to install sbx.)
 #
-# Like verify-kit-spec, this fails on warnings as well as errors. The
+# It fails on warnings as well as errors. The
 # frontend reports warnings (e.g. a descriptor over the size budget) without
 # failing the build, so the step checks buildx's "N warning(s) found"
 # summary.

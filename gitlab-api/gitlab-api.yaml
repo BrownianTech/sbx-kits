@@ -1,7 +1,7 @@
 # syntax=docker/sandbox-kit:3
 schemaVersion: "3"
 kind: mixin
-displayName: GitLab (API — glab + token auth)
+displayName: GitLab (glab + git over HTTPS)
 description: >
   Installs the glab CLI and sets up git over HTTPS for gitlab.com, both
   authenticated by a host-side sbx custom secret. The sandbox only ever sees
@@ -14,15 +14,16 @@ description: >
 # appears in a request to gitlab.com: PRIVATE-TOKEN and Bearer for glab and the
 # API, and the Basic password git sends over HTTPS. A kit credential rewrites
 # one header in one format per service, so it can't cover the API and git on
-# the same host. See gitlab-api/probe-auth.sh for the checks behind this.
+# the same host. See probe-auth.sh in this directory for the checks behind
+# this.
 #
 # TODO: switch to a credential@1 entry, or to upstream docker.io/sbx/gitlab
 # with only the git credential helper hook below, once sbx supports
 # scheme-aware injection on one domain:
 #   https://github.com/docker/sbx-releases/issues/596
 #   (GitLab's case: https://github.com/docker/sbx-releases/issues/552)
-#   `scheme: basic` alone was fixed in sbx v0.45.0:
-#   https://github.com/docker/sbx-kits-contrib/issues/168
+#   v3 kits set the inject header and format directly; sbx ignores
+#   `inject[].scheme` for them.
 # TO CHECK: on sbx v0.54.0 even upstream docker.io/sbx/gitlab's own
 # credential was never injected (`sbx policy log` showed forward-bypass for
 # gitlab.com), with a `gitlab` service secret stored and its gitlab.com

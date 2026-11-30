@@ -5,14 +5,14 @@ displayName: Clone repo (remote)
 description: >
   Clones a remote Git repository straight into the sandbox workspace on
   startup, for use with a workspace-less `sbx create` (no PATH argument, so
-  nothing from the host filesystem is mounted). Pair with a network kit for
-  the target host if it isn't allowed by default (e.g. gitlab-api, or
-  docker.io/sbx/gitlab-ssh for gitlab.com) and with agent-git if the repo is private.
+  nothing from the host filesystem is mounted). Allows egress to `host`
+  itself. For a private repo, pair with agent-git to clone over HTTPS with the
+  sandbox proxy's credentials, or use a git@ URL with your host's SSH agent.
 
 # Soft dependency on agent-git: when it's in the composition, its startup
 # hooks (including the SSH-to-HTTPS rewrite) run before this kit's clone, so
 # a `git@github.com:`/`git@gitlab.com:` repo is cloned over HTTPS with proxy
-# auth. Without agent-git this kit composes as before.
+# auth. Without agent-git there's nothing to order after.
 integrates: ["agent-git"]
 
 args:
@@ -20,11 +20,9 @@ args:
     description: >
       Git URL to clone (https:// or git@ — anything `git clone` accepts).
     required: true
-  # MIGRATION NOTE: `host` was optional (default "") in v2, so a kit paired
-  # with gitlab-api/agent-git could skip its own allow rule. v3
-  # rejects an empty host in a network-policy entry after create-time
-  # expansion, so it is required now. Restating a host another kit already
-  # allows is harmless: allow lists union and dedupe across the composition.
+  # Required: v3 rejects an empty host in a network-policy entry. Restating a
+  # host another kit already allows is harmless, because allow lists union
+  # and dedupe across the composition.
   host:
     description: >
       Hostname to allow egress to for the clone (e.g. github.com,
@@ -73,11 +71,10 @@ capabilities:
           env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, SSH_AUTH_SOCK]
           description: Clone the remote repo into the workspace (skipped if already cloned)
 
-  # MIGRATION NOTE: v2 forwarded the host's SSH agent automatically; v3
-  # needs this request. It's for `git@` repo URLs; HTTPS clones don't use it.
-  # Runtime phase, because the clone is a startup hook. Bounded to logins
-  # to `host` (any user), and optional so HTTPS-only setups without a host
-  # agent still start.
+  # For `git@` repo URLs; HTTPS clones don't use it. A sandbox gets no SSH
+  # agent unless a kit requests one. Runtime phase, because the clone is a
+  # startup hook. Bounded to logins to `host` (any user), and optional so
+  # HTTPS-only setups without a host agent still start.
   - type: com.docker.sandbox/ssh-agent@1
     optional: true
     description: Host SSH agent for cloning git@ URLs
@@ -96,5 +93,5 @@ capabilities:
         $HOME/workspace, not a bind-mounted host directory — there is no host
         working tree backing it. cd there if you don't start out in it. Commits
         are local to the sandbox until pushed; push to the real remote (`origin`)
-        as usual, with credentials from whichever auth kit (agent-git,
-        gitlab-api, or an SSH kit) is paired with this one.
+        as usual. HTTPS remotes are authenticated by the sandbox proxy, and
+        git@ remotes by the host's forwarded SSH agent, if it's available.
