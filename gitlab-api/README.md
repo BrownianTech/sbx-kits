@@ -46,6 +46,12 @@ Other GitLab users report the same custom-secret workaround there.
    A custom secret applies to every sandbox, running ones included. Use
    `--sandbox <name>` in place of `-g` to limit it to one sandbox.
 
+   From sbx v0.55.0 a custom secret is only substituted into the headers in
+   the `secret.custom.defaultHeaders` setting, unless you bind it with
+   `--header`. The default list includes `Authorization` and
+   `Private-Token`, which is all this kit needs. If you've narrowed it, add
+   `--header Authorization --header Private-Token`.
+
 ## Usage
 
 ```console
@@ -114,15 +120,18 @@ Run it from a sandbox whose workspace is this repo. `sbx policy log` then
 shows whether gitlab.com traffic was intercepted (`forward`) or passed
 through untouched (`forward-bypass`, so nothing was swapped in).
 
-> **TO CHECK:** on sbx v0.54.0 (stable), the upstream `gitlab` kit's own
-> credential was never injected: a `gitlab` service secret was stored and its
-> binding approved, but gitlab.com showed `forward-bypass`. Upstream says v3
-> needs an sbx release candidate or nightly. Re-run the probe on one before
-> relying on kit credentials.
+> **TO CHECK:** on sbx v0.54.0 the upstream `gitlab` kit's own credential was never
+> injected: a `gitlab` service secret was stored and its binding approved, but
+> gitlab.com showed `forward-bypass`. sbx v0.55.0 fixed how kit credentials
+> read approved destinations ("Kit credential injection respects the
+> destinations approved separately for API keys and OAuth in credential
+> bindings"), so re-run the probe on v0.55.0 or later before relying on kit
+> credentials.
 
 ## Iterating on the kit
 
-v3 kits need an `sbx` release candidate or nightly. `sbx kit validate`
+v3 kits need `sbx` v0.45 or later
+([Docker's docs](https://docs.docker.com/ai/sandboxes/customize/)). `sbx kit validate`
 doesn't accept v3 source kits; building the descriptor is what validates it.
 
 ```console

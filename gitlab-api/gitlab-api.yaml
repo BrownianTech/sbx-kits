@@ -23,11 +23,15 @@ description: >
 #   (GitLab's case: https://github.com/docker/sbx-releases/issues/552)
 #   `scheme: basic` alone was fixed in sbx v0.45.0:
 #   https://github.com/docker/sbx-kits-contrib/issues/168
-# TO CHECK: on sbx v0.54.0 (stable) even upstream docker.io/sbx/gitlab's own
+# TO CHECK: on sbx v0.54.0 even upstream docker.io/sbx/gitlab's own
 # credential was never injected (`sbx policy log` showed forward-bypass for
 # gitlab.com), with a `gitlab` service secret stored and its gitlab.com
-# binding approved. Upstream's README says v3 needs an sbx release candidate
-# or nightly; re-run probe-auth.sh there before relying on kit credentials.
+# binding approved. sbx v0.55.0 changed how kit credentials read approved
+# destinations; re-run probe-auth.sh on it before relying on kit credentials.
+#
+# sbx v0.55.0+ substitutes a custom secret only into its bound headers or
+# `secret.custom.defaultHeaders`, whose default covers Authorization (Bearer
+# and Basic) and Private-Token: everything this kit relies on.
 
 capabilities:
   # install: the glab release lookup and download in the install hook.

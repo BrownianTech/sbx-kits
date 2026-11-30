@@ -107,10 +107,31 @@ To move to upstream:
    `agent-git`'s `git@gitlab.com:` → HTTPS rewrite works against you here:
    with upstream's kits, GitLab remotes need to stay on SSH.
 
-> **TO CHECK:** on sbx v0.54.0 even upstream `gitlab`'s own credential wasn't
-> injected for gitlab.com. Its README says v3 needs an sbx release candidate
-> or nightly, so test there before switching. Until #596 lands, keeping the
-> custom secret is the only setup that authenticates both glab and git.
+> **TO CHECK:** on sbx v0.54.0 the upstream `gitlab` kit's own credential was never
+> injected: a `gitlab` service secret was stored and its binding approved, but
+> gitlab.com showed `forward-bypass`. sbx v0.55.0 fixed how kit credentials
+> read approved destinations ("Kit credential injection respects the
+> destinations approved separately for API keys and OAuth in credential
+> bindings"), so re-run the probe on v0.55.0 or later before relying on kit
+> credentials. Until #596 lands, keeping the custom secret
+> is the only setup that authenticates both glab and git.
+
+### Custom secrets on sbx v0.55.0 and later
+
+sbx v0.55.0 only substitutes a custom secret into headers it's bound to with
+`--header`, or, if it has none, into the `secret.custom.defaultHeaders`
+setting. That default includes `Authorization` (Bearer for glab, Basic for
+git) and `Private-Token`, which is everything this kit uses, so a secret set
+without `--header` keeps working. If you've narrowed that setting, bind the
+headers explicitly:
+
+```console
+sbx secret set-custom --placeholder proxy-managed \
+  --header Authorization --header Private-Token
+```
+
+Custom secret values must also be at least eight characters long, which a
+GitLab PAT always is.
 
 ## `clone-repo`: `host` is required
 
@@ -133,3 +154,7 @@ The commit identity is now set with args, with generic defaults:
 
 Pass `--kit-arg name=…` and `--kit-arg email=…` (or `args:` in `sbxenv.yaml`)
 to use your bot account. The v2 kit hard-coded a personal address.
+
+If a kit in the same sandbox requests `git-identity@1` (your host's git name
+and email, for example `docker.io/sbx/git-identity`), `agent-git` still wins:
+its hook sets the identity on every start, after the runtime applies yours.

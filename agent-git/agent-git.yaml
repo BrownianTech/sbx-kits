@@ -41,6 +41,8 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       startup:
+        # Runs on every start, after the runtime applies git-identity@1 (if
+        # any kit requests it), so this kit's identity is the one that sticks.
         - command:
             - sh
             - -c
