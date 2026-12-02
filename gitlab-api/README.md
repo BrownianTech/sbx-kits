@@ -36,15 +36,15 @@ Other GitLab users report the same custom-secret workaround there.
 2. Store it as a custom secret for gitlab.com:
 
    ```console
-   sbx secret set-custom -g \
+   sbx secret set-custom \
      --host gitlab.com \
      --env GITLAB_TOKEN \
      --placeholder proxy-managed \
      --value glpat-xxxxxxxxxxxxxxxxxxxx
    ```
 
-   A custom secret applies to every sandbox, running ones included. Use
-   `--sandbox <name>` in place of `-g` to limit it to one sandbox.
+   A custom secret applies to every sandbox, running ones included. Add
+   `--sandbox <name>` to limit it to one sandbox.
 
    From sbx v0.55.0 a custom secret is only substituted into the headers in
    the `secret.custom.defaultHeaders` setting, unless you bind it with
@@ -54,11 +54,18 @@ Other GitLab users report the same custom-secret workaround there.
 
 ## Usage
 
-Pass it when you create the sandbox. v3 mixins can't be added to an existing
-sandbox with `sbx kit add`.
+Pass it when you create the sandbox:
 
 ```console
 sbx run --kit /path/to/sbx-kits/gitlab-api/ claude
+```
+
+Or add it to an existing one. See
+[MIGRATION.md](../MIGRATION.md#adding-kits-to-an-existing-sandbox) for when
+this is refused.
+
+```console
+sbx kit add <sandbox-name> /path/to/sbx-kits/gitlab-api/
 ```
 
 Inside the sandbox:
@@ -96,10 +103,12 @@ the install and sandbox creation fails.
 ## If the install command fails
 
 All traffic stays on `gitlab.com` (the Package Registry API is also there).
-If something is blocked, check the log, then recreate the sandbox:
+If something is blocked, check the log and re-apply the kit (or recreate the
+sandbox with it):
 
 ```console
 sbx policy log <sandbox-name>
+sbx kit add <sandbox-name> /path/to/sbx-kits/gitlab-api/
 ```
 
 ## Checking auth

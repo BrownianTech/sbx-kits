@@ -24,11 +24,22 @@ The kits here need:
 `codex`, `shell`, …) are v3 kits and refuse v1 and v2 mixins, so the v2 kits
 on `main` no longer work with them.
 
-## Mixins are chosen at create time
+## Adding kits to an existing sandbox
 
-`sbx kit add` can't add a mixin to an existing v3 sandbox. Pass every kit with
-`--kit` (or list it in `sbxenv.yaml`) when you create the sandbox, and
-recreate the sandbox to change them.
+Passing every kit with `--kit` (or listing it in `sbxenv.yaml`) when you
+create the sandbox always works. `sbx kit add` should also work for these
+kits: Docker's [capability reference](https://docs.docker.com/ai/sandboxes/customize/author/capabilities/#capabilities-that-require-sandbox-creation)
+only rules out kits that declare credentials, ports, resources, volumes,
+generated lifecycle `files` or host-level deny rules, and none of these do.
+Two caveats:
+
+- It refuses sandboxes created before `sbx kit add` learned to recreate the
+  container, including any made from the built-in `claude` or `codex` agent
+  before sbx v0.51. Recreate those.
+- Docker's [Use kits](https://docs.docker.com/ai/sandboxes/customize/use-kits/#change-a-sandboxs-mixins)
+  page says the opposite, that `sbx kit add` can't add mixins to a v3
+  sandbox, and we haven't tested it. If it's refused, recreate the sandbox
+  with the kit passed with `--kit`.
 
 ## SSH agent forwarding is no longer automatic
 
@@ -96,7 +107,7 @@ git over HTTPS on one host
 If you followed the v2 README you already have the secret:
 
 ```console
-sbx secret set-custom -g --host gitlab.com --env GITLAB_TOKEN \
+sbx secret set-custom --host gitlab.com --env GITLAB_TOKEN \
   --placeholder proxy-managed --value glpat-…
 ```
 
@@ -152,6 +163,8 @@ headers explicitly:
 sbx secret set-custom --placeholder proxy-managed \
   --header Authorization --header Private-Token
 ```
+
+For a secret scoped to one sandbox, add `--sandbox <name>` as well.
 
 Custom secret values must also be at least eight characters long, which a
 GitLab PAT always is.
