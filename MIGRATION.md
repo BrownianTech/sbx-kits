@@ -27,8 +27,9 @@ on `main` no longer work with them.
 ## Adding kits to an existing sandbox
 
 Passing every kit with `--kit` (or listing it in `sbxenv.yaml`) when you
-create the sandbox always works. `sbx kit add` should also work for these
-kits: Docker's [capability reference](https://docs.docker.com/ai/sandboxes/customize/author/capabilities/#capabilities-that-require-sandbox-creation)
+create the sandbox always works. `sbx kit add` works for these kits too: on
+sbx v0.55.0, adding `agent-git` to a `gitlab-api` sandbox recreated it with
+both kits and re-ran their hooks. Docker's [capability reference](https://docs.docker.com/ai/sandboxes/customize/author/capabilities/#capabilities-that-require-sandbox-creation)
 only rules out kits that declare credentials, ports, resources, volumes,
 generated lifecycle `files` or host-level deny rules, and none of these do.
 Two caveats:
@@ -37,9 +38,9 @@ Two caveats:
   container, including any made from the built-in `claude` or `codex` agent
   before sbx v0.51. Recreate those.
 - Docker's [Use kits](https://docs.docker.com/ai/sandboxes/customize/use-kits/#change-a-sandboxs-mixins)
-  page says the opposite, that `sbx kit add` can't add mixins to a v3
-  sandbox, and we haven't tested it. If it's refused, recreate the sandbox
-  with the kit passed with `--kit`.
+  page says `sbx kit add` can't add mixins to a v3 sandbox. That's out of
+  date as of v0.55.0, but if it's refused on your version, recreate the
+  sandbox with the kit passed with `--kit`.
 
 ## SSH agent forwarding is no longer automatic
 
