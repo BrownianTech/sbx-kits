@@ -52,11 +52,14 @@ capabilities:
       install:
         - command: |
             set -e
-            # install re-runs on every sandbox recreate, so skip the
-            # network round-trip if a prior create (or the base image)
-            # already put glab on PATH.
+            # install re-runs on every sandbox recreate (sbx kit add
+            # included), so skip the network round-trip if a prior create
+            # (or the base image) already put glab on PATH. Don't run glab
+            # here: this hook runs as root with HOME=/home/agent, and glab
+            # rewrites ~/.config/glab-cli/config.yml as root-owned 0600,
+            # which breaks the agent user's glab and the hook below.
             if command -v glab >/dev/null 2>&1; then
-              echo "glab already installed: $(glab --version)"
+              echo "glab already installed at $(command -v glab)"
               exit 0
             fi
             VERSION=$(curl -sf 'https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/releases?per_page=1' \
